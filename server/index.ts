@@ -1,10 +1,10 @@
 import http from "node:http";
 import { readFileSync } from "node:fs";
-import { normalize } from "../core/clean";
+import { clean } from "../core/clean";
 import { review } from "../core/brief";
 const read = (name: string) =>
   readFileSync(new URL("../" + name, import.meta.url));
-const rows = normalize(
+const { rows } = clean(
   JSON.parse(read("data/service-usage.json").toString("utf8")),
 );
 const assets = new Map([
