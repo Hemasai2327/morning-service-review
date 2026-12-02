@@ -1,10 +1,19 @@
 name: Browser smoke test
-on: [workflow_dispatch]
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: Operating system
+        type: choice
+        default: ubuntu-latest
+        options:
+          - ubuntu-latest
+          - macos-latest
 permissions:
   contents: read
 jobs:
   chromium:
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.runner }}
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
