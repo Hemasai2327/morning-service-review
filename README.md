@@ -1,6 +1,6 @@
 # Morning Service Review
 
-Run `npm start` with Node 22+ and open http://127.0.0.1:3000. Run `npm test` for the data checks. No dependencies or credentials are required.
+Run `npm start` with Node 22+ and open http://127.0.0.1:4173. Run `npm test` for the data checks. No dependencies or credentials are required.
 
 The opening view compares October 24–30 with October 17–23. Search merits review first. Its error rate rose from 0.84% to 2.70% across 1,564,182 requests. Select a service to see its own totals and 30-day trend.
 
