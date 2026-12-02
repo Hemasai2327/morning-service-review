@@ -1,12 +1,15 @@
 # Morning Service Review
 
-A take-home dashboard for an operations lead reviewing 30 days of service usage. The goal is to show which service to investigate first and the data behind that suggestion.
+Run `npm start` with Node 22+ and open http://127.0.0.1:3000. Run `npm test` for the data checks. No dependencies or credentials are required.
 
-This repository currently contains the project setup. The dashboard and API are planned.
+The opening view compares October 24–30 with October 17–23. Search merits review first. Its error rate rose from 0.84% to 2.70% across 1,564,182 requests. Select a service to see its own totals and 30-day trend.
 
-## Planned scope
+## Implementation
 
-- A small API serving the supplied service usage data.
-- A dashboard with two or three decision-making metrics and a service filter.
-- Documented handling of observed data issues and focused tests.
-- Local startup with `npm start` once the dashboard is implemented.
+The Node HTTP server serves the page and `GET /api/review`, with an optional `service` query parameter. review.js normalizes the bundled dataset and calculates the response. Rates use total errors divided by total requests. The table ranks increases in percentage points and requires coverage on all fourteen comparison dates.
+
+## Source and data handling
+
+The [take-home dataset](https://hiring.safeai.global/datasets/service-usage.json) contains 241 records. Service names are trimmed and lowercased. Rows are grouped by service, date and region. One identical October 12 payments duplicate counts once. Two conflicting October 19 payments observations are excluded because their attribution is ambiguous. Web gateway is also missing that day. This leaves 238 observations. The trend leaves incomplete days blank. Two missing latency values and a negative cost remain in the raw file and do not affect these metrics.
+
+With more time I would rank changes by estimated excess failures as well as percentage-point change, so the lead could prioritize customer impact across services of different sizes.
