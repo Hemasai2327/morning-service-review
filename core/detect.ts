@@ -106,6 +106,7 @@ export function detect(serviceRows: Usage[], windowFrom: string, to: string) {
     metrics,
     baselineRate,
     currentRate,
+    requests7d: weekRows.reduce((sum, row) => sum + row.requests, 0),
     errorRatio,
     baselineP95: latencyLimits.median,
     latestP95,

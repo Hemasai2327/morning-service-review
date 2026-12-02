@@ -78,6 +78,7 @@ export function buildBrief(
           metrics: result.metrics,
           baselineRate: result.baselineRate,
           currentRate: result.currentRate,
+          requests7d: result.requests7d,
           errorRatio: result.errorRatio,
           baselineP95: result.baselineP95,
           latestP95: result.latestP95,

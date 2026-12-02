@@ -9,7 +9,7 @@ import {
 } from "recharts";
 import { ChartContainer, ChartTooltip } from "./ui/chart";
 import { Card } from "./ui/card";
-import { useResource } from "../hooks/useBrief";
+import { useResource, type Brief } from "../hooks/useBrief";
 import {
   formatCount,
   formatMoney,
@@ -22,7 +22,11 @@ type Metric = "errorRate" | "p95" | "requests" | "cost";
 interface Series {
   service: string;
   onset: string | null;
-  baseline: { rateThreshold: number | null; p95Threshold: number | null };
+  baseline: {
+    rateMedian: number | null;
+    rateThreshold: number | null;
+    p95Threshold: number | null;
+  };
   days: ({ date: string } & Record<Metric, number | null>)[];
 }
 const metrics = {
@@ -99,10 +103,13 @@ function MetricChart({ metric, series }: { metric: Metric; series: Series }) {
 export function ServiceDetail({
   service,
   params,
+  brief,
 }: {
+  brief: Brief;
   service: string;
   params: URLSearchParams;
 }) {
+  const alert = brief.alerts.find((item) => item.service === service);
   const query = new URLSearchParams(params);
   query.delete("service");
   query.delete("q");
@@ -116,6 +123,28 @@ export function ServiceDetail({
         <ErrorState error={result.error} retry={result.retry} />
       ) : result.data ? (
         <>
+          {alert && (
+            <Card className="alert-evidence">
+              <h3>Evidence behind this alert</h3>
+              <p>
+                Analysis {formatDate(brief.range.windowFrom)} –{" "}
+                {formatDate(brief.range.to)} · Baseline{" "}
+                {formatDate(brief.range.baselineFrom)} –{" "}
+                {formatDate(brief.range.baselineTo)}
+              </p>
+              <p>
+                Last seven days: {formatRate(alert.currentRate)} errors across{" "}
+                {formatCount(alert.requests7d)} requests. Baseline:{" "}
+                {formatRate(alert.baselineRate)} pooled,{" "}
+                {formatRate(result.data.baseline.rateMedian)} median daily rate.
+              </p>
+              <p>
+                Latest p95 {formatLatency(alert.latestP95)} · Baseline median{" "}
+                {formatLatency(alert.baselineP95)}. Estimated extra failures
+                since onset: {formatCount(alert.excessFailuresSinceOnset)}.
+              </p>
+            </Card>
+          )}
           <p className="muted">
             Shading shows the baseline threshold. Hover or use the arrow keys to
             inspect daily values.

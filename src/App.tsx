@@ -63,7 +63,9 @@ export default function App() {
           <AttentionList brief={data} inspect={inspect} />
           <AllClearList services={data.services} inspect={inspect} />
           <ServiceTable services={data.services} inspect={inspect} />
-          {selected && <ServiceDetail service={selected} params={params} />}
+          {selected && (
+            <ServiceDetail service={selected} params={params} brief={data} />
+          )}
         </>
       )}
       <Separator />

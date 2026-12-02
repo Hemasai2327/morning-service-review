@@ -63,6 +63,20 @@ try {
   await page.locator(".chart").first().waitFor();
   assert.equal(await page.locator(".chart").count(), 4);
   assert.match(page.url(), /service=search/);
+  const evidence = page.locator(".alert-evidence");
+  await evidence.waitFor();
+  for (const value of [
+    "Oct 17 – Oct 30",
+    "Oct 1 – Oct 16",
+    "0.62%",
+    "0.63%",
+    "2.70%",
+    "1,564,182",
+    "35,358",
+    "250.5 ms",
+    "1389 ms",
+  ])
+    assert.ok((await evidence.innerText()).includes(value), value);
   const chart = page.locator(".chart").first();
   await chart.getByRole("application").hover();
   const tooltip = chart.locator(".recharts-tooltip-wrapper");
