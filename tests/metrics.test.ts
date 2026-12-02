@@ -39,3 +39,5 @@ test("weight errors by traffic and include repaired daily coverage", () => {
     (445 / 95398) * 100,
   );
 });
+test("zero traffic has no error rate", () =>
+  assert.equal(summarize([{ requests: 0, errors: 0 }]).rate, null));
