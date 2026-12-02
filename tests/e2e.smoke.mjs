@@ -64,7 +64,7 @@ try {
   assert.equal(await page.locator(".chart").count(), 4);
   assert.match(page.url(), /service=search/);
   const chart = page.locator(".chart").first();
-  await chart.locator(".recharts-cartesian-grid").hover();
+  await chart.getByRole("application").hover();
   const tooltip = chart.locator(".recharts-tooltip-wrapper");
   await tooltip.waitFor({ state: "visible" });
   assert.match(await tooltip.innerText(), /Error rate/);
