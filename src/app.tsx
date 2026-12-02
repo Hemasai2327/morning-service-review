@@ -31,6 +31,8 @@ function Report({
 }) {
   const first = data.services[0],
     peak = Math.max(0, ...data.daily.map((day) => day.rate ?? 0));
+  const [active, setActive] = useState(data.daily.length - 1);
+  const point = data.daily[active];
   return (
     <>
       <div className="tools">
@@ -122,17 +124,39 @@ function Report({
       <section>
         <h2>Daily error rate</h2>
         <p className="note">
-          Scale 0–{rate(peak)} · gaps indicate incomplete coverage
+          Scale 0–{rate(peak)} · hover, tap, or focus a day for details
         </p>
-        <div className="bars">
-          {data.daily.map((d) => (
-            <div
+        <p className="chart-detail" aria-live="polite">
+          <strong>{date(point.date)}</strong> ·{" "}
+          {point.rate === null
+            ? "Incomplete coverage"
+            : rate(point.rate) + " error rate"}{" "}
+          · {count(point.errors)} observed failures / {count(point.requests)}{" "}
+          observed requests · {point.reporting}/{point.expected} services
+          reporting
+        </p>
+        <div className="bars" aria-label="Daily observations">
+          {data.daily.map((d, i) => (
+            <button
               key={d.date}
-              title={date(d.date) + " · " + rate(d.rate)}
-              style={{
-                height: (peak ? (100 * (d.rate ?? 0)) / peak : 0) + "%",
-              }}
-            />
+              aria-label={
+                date(d.date) +
+                ", " +
+                (d.rate === null
+                  ? "incomplete coverage"
+                  : rate(d.rate) + " error rate")
+              }
+              aria-pressed={active === i}
+              onPointerEnter={() => setActive(i)}
+              onFocus={() => setActive(i)}
+              onClick={() => setActive(i)}
+            >
+              <span
+                style={{
+                  height: (peak ? (100 * (d.rate ?? 0)) / peak : 0) + "%",
+                }}
+              />
+            </button>
           ))}
         </div>
         <div className="axis">

@@ -113,3 +113,35 @@ summary,
 select {
   cursor: pointer;
 }
+.chart-detail {
+  font-size: 14px;
+  margin: 12px 0;
+  color: #244452;
+}
+.bars {
+  gap: 0;
+}
+.bars button {
+  display: flex;
+  align-items: flex-end;
+  flex: 1;
+  height: 100%;
+  min-width: 0;
+  padding: 0 1px;
+  cursor: crosshair;
+}
+.bars button span {
+  display: block;
+  width: 100%;
+  background: #668493;
+}
+.bars button[aria-pressed="true"] {
+  background: #e1eaf0;
+}
+.bars button[aria-pressed="true"] span {
+  background: #185975;
+}
+.bars button:focus-visible {
+  outline: 2px solid #155a73;
+  outline-offset: -2px;
+}

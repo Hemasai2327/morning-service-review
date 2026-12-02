@@ -64,12 +64,14 @@ export function review(rows: Usage[], filter?: string | null) {
     .sort((a, b) => (b.change ?? -Infinity) - (a.change ?? -Infinity));
   const daily = dates.map((date) => {
     const day = selected.filter((r) => r.date === date);
+    const reporting = new Set(day.map((row) => row.service)).size;
+    const totals = summarize(day);
     return {
       date,
-      rate:
-        new Set(day.map((r) => r.service)).size === services.length
-          ? summarize(day).rate
-          : null,
+      ...totals,
+      reporting,
+      expected: services.length,
+      rate: reporting === services.length ? totals.rate : null,
     };
   });
   return {
