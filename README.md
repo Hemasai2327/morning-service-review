@@ -1,12 +1,12 @@
 # Morning Service Review
 
-Run `npm start` with Node 22+ and open http://127.0.0.1:4173. Run `npm test` for the data checks. No dependencies or credentials are required.
+From a fresh checkout run `npm ci && npm start` with Node 24+ and open http://127.0.0.1:4173. Run `npm test` for the data checks. Subsequent runs use `npm start`. The build type-checks the server and client, bundles React, and compiles Tailwind CSS.
 
 The opening view compares October 24–30 with October 17–23. Search merits review first. Its error rate rose from 0.84% to 2.70% across 1,564,182 requests. Select a service to see its own totals and 30-day trend.
 
 ## Implementation
 
-The Node HTTP server serves the page and `GET /api/review`, with an optional `service` query parameter. review.js normalizes the bundled dataset and calculates the response. Rates use total errors divided by total requests. The table ranks increases in percentage points and requires coverage on all fourteen comparison dates.
+The React and TypeScript client uses shadcn/ui table and native select components. The TypeScript Node HTTP server serves the page and `GET /api/review`, with an optional `service` query parameter. review.ts normalizes the bundled dataset and calculates the response. Rates use total errors divided by total requests. The table ranks increases in percentage points and requires coverage on all fourteen comparison dates.
 
 ## Source and data handling
 

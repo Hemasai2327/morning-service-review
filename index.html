@@ -1,26 +1,13 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Morning Service Review</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f6f6ef;color:#18392e;font:16px/1.5 Inter,Arial,sans-serif}main,header div{max-width:1060px;margin:auto;padding:22px}header{background:#163e33;color:white;font-weight:700}header span{float:right;font-weight:400;color:#c8dbcf}h1{font:clamp(38px,6vw,68px)/1.05 Georgia,serif;letter-spacing:-.045em;margin:28px 0 8px}h2{font:26px Georgia,serif;margin:0 0 12px}section,aside{background:white;border:1px solid #ccd6c9;padding:22px;margin:16px 0;border-radius:10px}aside{background:#e4efdc}select,button{padding:8px;border:1px solid #84988c;border-radius:5px;background:white;color:inherit;font:inherit}button{cursor:pointer}.metrics{display:flex;gap:12px}.metrics section{flex:1;margin-bottom:0}.metrics b{display:block;font:36px Georgia,serif}table{width:100%;border-collapse:collapse;text-align:right}th,td{padding:9px;border-bottom:1px solid #dde4db}th:first-child,td:first-child{text-align:left}.scroll{overflow:auto}td button{border:0;text-decoration:underline}small{color:#52665c}.bars{display:flex;height:100px;align-items:end;gap:4px;border-bottom:1px solid #9bad9e}.bar{flex:1;background:#397663}.axis{display:flex;justify-content:space-between}details{margin:20px 0}@media(max-width:600px){.metrics{gap:4px}.metrics section{padding:9px}.metrics b{font-size:24px}header span{display:none}main{padding:12px}}
-</style><header><div>Service operations <span>Daily review</span></div></header><main><h1>Morning service review</h1><p id="period"></p><label>Service <select id="filter"><option value="">All services</option></select></label><div id="report" aria-live="polite">Loading usage…</div></main>
-<script type="module">
-const select=document.querySelector('select'), report=document.querySelector('#report')
-const number=new Intl.NumberFormat('en-US'), pct=n=>n===null?'Unavailable':n.toFixed(2)+'%'
-const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
-let revision=0
-async function draw(){
- const id=++revision
- try{
- const response=await fetch('/api/review?service='+encodeURIComponent(select.value))
- if(!response.ok)throw Error()
- const d=await response.json()
- if(id!==revision)return
- if(select.length===1)d.names.forEach(name=>select.add(new Option(name,name)))
- document.querySelector('#period').textContent=d.week[0]+' through '+d.week.at(-1)+' · Compared with the preceding seven days'
- const first=d.services[0], peak=Math.max(...d.daily.map(x=>x.rate||0))
- report.innerHTML='<aside><h2>'+((first.change??0)>0?'Review '+esc(first.name):'No measured increase')+'</h2>'+((first.change??0)>0?'Error rate rose from '+pct(first.before)+' to '+pct(first.rate)+' across '+number.format(first.requests)+' requests.':''+(first.change===null?'Insufficient coverage for a weekly comparison.':'No comparable service recorded a higher weekly error rate.')+'')+'</aside><div class="metrics">'+[['Requests',number.format(d.requests)],['Failed requests',number.format(d.errors)],['Error rate',pct(d.rate)]].map(([label,value])=>'<section>'+label+'<b>'+value+'</b></section>').join('')+'</div><section><h2>Daily error rate</h2><small>30 days · Scale 0 to '+pct(peak)+' · Gaps indicate incomplete coverage</small><div class="bars">'+d.daily.map(x=>'<div class="bar" title="'+x.date+' · '+pct(x.rate)+'" style="height:'+(peak?100*x.rate/peak:0)+'%"></div>').join('')+'</div><small class="axis"><span>'+d.daily[0].date+'</span><span>'+d.daily.at(-1).date+'</span></small></section><section class="scroll"><h2>Service comparison</h2><table><thead><tr><th>Service</th><th>Requests</th><th>Error rate</th><th>Weekly change¹</th></tr></thead><tbody>'+d.services.map(s=>'<tr><td><button>'+esc(s.name)+'</button></td><td>'+number.format(s.requests)+'</td><td>'+pct(s.rate)+'</td><td>'+(s.change===null?'Unavailable':(s.change>0?'+':'')+s.change.toFixed(2))+'</td></tr>').join('')+'</tbody></table><small>¹ Percentage points. Select a service to inspect its trend.</small></section><details><summary>Data quality and calculations</summary><p>Error rate is total errors divided by total requests. One identical payments record counted once. Two conflicting payments records on Oct 19 excluded. Web gateway also has no record that day. Missing latency and negative cost do not affect request or error totals.</p></details>'
- }catch{if(id===revision)report.textContent='Could not load the review. Refresh to retry.'}
-}
-select.onchange=draw
-report.onclick=e=>{if(e.target.matches('button')){select.value=e.target.textContent;draw()}}
-draw()
-</script></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Morning Service Review</title>
+    <link rel="stylesheet" href="/app.css" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
