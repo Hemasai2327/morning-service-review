@@ -194,3 +194,8 @@ li p {
     gap: 7px;
   }
 }
+
+/* Duplicate evidence can include a complete JSON record without spaces. */
+details li p {
+  overflow-wrap: anywhere;
+}
