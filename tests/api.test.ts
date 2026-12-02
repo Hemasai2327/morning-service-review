@@ -70,3 +70,27 @@ test("brief, filters and repair selection agree with detection", async () => {
   assert.equal(series.days.length, 30);
   assert.equal(series.onset, "2026-10-22");
 });
+
+test("series preserves missing observations as gaps and restricts its own parameters", async () => {
+  const response = await fetch(
+    origin +
+      "/api/services/web-gateway/series?from=2026-10-19&to=2026-10-19&repairs=off",
+  );
+  const series = await response.json();
+  assert.equal(series.days.length, 1);
+  assert.deepEqual(series.days[0], {
+    date: "2026-10-19",
+    requests: null,
+    errors: null,
+    errorRate: null,
+    p95: null,
+    cost: null,
+    badRate: false,
+    badP95: false,
+  });
+  const invalid = await fetch(origin + "/api/services/search/series?q=query");
+  assert.equal(invalid.status, 400);
+  assert.equal((await invalid.json()).field, "q");
+  const method = await fetch(origin + "/api/health", { method: "POST" });
+  assert.equal(method.status, 405);
+});

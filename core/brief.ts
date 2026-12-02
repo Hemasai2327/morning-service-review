@@ -1,55 +1,5 @@
 import type { Usage } from "./types";
 import { summarize } from "./metrics";
-export function review(rows: Usage[], filter?: string | null) {
-  const dates = [...new Set(rows.map((r) => r.date))].sort();
-  const names = [...new Set(rows.map((r) => r.service))].sort();
-  const selected = rows.filter((r) => !filter || r.service === filter);
-  const week = dates.slice(-7);
-  const prior = dates.slice(0, -14);
-  const services = names
-    .filter((name) => !filter || name === filter)
-    .map((name) => {
-      const serviceRows = selected.filter((r) => r.service === name);
-      const currentWeekRows = serviceRows.filter((r) => week.includes(r.date));
-      const baselineRows = serviceRows.filter((r) => prior.includes(r.date));
-      const currentTotals = summarize(currentWeekRows);
-      const baselineRate = summarize(baselineRows).rate;
-      const complete = [...week, ...prior].every((date) =>
-        serviceRows.some((r) => r.date === date),
-      );
-      return {
-        name,
-        ...currentTotals,
-        before: baselineRate,
-        change:
-          complete && baselineRate !== null && currentTotals.rate !== null
-            ? currentTotals.rate - baselineRate
-            : null,
-      };
-    })
-    .sort((a, b) => (b.change ?? -Infinity) - (a.change ?? -Infinity));
-  const daily = dates.map((date) => {
-    const day = selected.filter((r) => r.date === date);
-    const reporting = new Set(day.map((row) => row.service)).size;
-    const totals = summarize(day);
-    return {
-      date,
-      ...totals,
-      reporting,
-      expected: services.length,
-      rate: reporting === services.length ? totals.rate : null,
-    };
-  });
-  return {
-    names,
-    week,
-    prior,
-    services,
-    daily,
-    ...summarize(selected.filter((r) => week.includes(r.date))),
-  };
-}
-
 import { detect } from "./detect";
 import { pooledRate, shiftDay } from "./metrics";
 import type { Fix } from "./types";
@@ -120,7 +70,24 @@ export function buildBrief(
         " extra failed requests in the last 7 days; " +
         (result.trend === "worsening" ? "still getting worse" : result.trend) +
         ".";
-      return [{ service: name, ...result, sentence }];
+      return [
+        {
+          service: name,
+          status: result.status,
+          onset: result.onset,
+          metrics: result.metrics,
+          baselineRate: result.baselineRate,
+          currentRate: result.currentRate,
+          errorRatio: result.errorRatio,
+          baselineP95: result.baselineP95,
+          latestP95: result.latestP95,
+          latencyRatio: result.latencyRatio,
+          excessFailuresSinceOnset: result.excessFailuresSinceOnset,
+          excessFailures7d: result.excessFailures7d,
+          trend: result.trend,
+          sentence,
+        },
+      ];
     })
     .sort((left, right) => right.excessFailures7d - left.excessFailures7d);
   const worst = reports

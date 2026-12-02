@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { clean } from "../core/clean";
 import { summarize } from "../core/metrics";
-import { review } from "../core/brief";
+import { pooledRate } from "../core/metrics";
 import { readFileSync } from "node:fs";
 const { rows } = clean(
   JSON.parse(
@@ -34,9 +34,12 @@ test("weight errors by traffic and include repaired daily coverage", () => {
     1,
   );
   assert.equal(
-    review(rows, "payments-api").daily.find((r) => r.date === "2026-10-19")
-      ?.rate,
-    (445 / 95398) * 100,
+    pooledRate(
+      rows.filter(
+        (row) => row.service === "payments-api" && row.date === "2026-10-19",
+      ),
+    ),
+    445 / 95398,
   );
 });
 test("zero traffic has no error rate", () =>
