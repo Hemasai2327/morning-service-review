@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { createRoot } from "react-dom/client";
+
 import { Activity, ArrowUpRight } from "lucide-react";
 import { NativeSelect } from "./components/ui/native-select";
 import {
@@ -10,7 +10,7 @@ import {
   TableHead,
   TableCell,
 } from "./components/ui/table";
-import type { review } from "../review";
+import type { review } from "../core/brief";
 type Review = ReturnType<typeof review>;
 const count = (n: number) => n.toLocaleString("en-US");
 const rate = (n: number | null) => (n === null ? "—" : n.toFixed(2) + "%");
@@ -176,7 +176,7 @@ function Report({
     </>
   );
 }
-function App() {
+export default function App() {
   const [service, choose] = useState(""),
     [data, setData] = useState<Review | null>(null),
     [error, setError] = useState(false),
@@ -221,4 +221,3 @@ function App() {
     </>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);

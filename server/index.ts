@@ -1,8 +1,12 @@
 import http from "node:http";
 import { readFileSync } from "node:fs";
-import { normalize, review } from "./review.ts";
-const read = (name: string) => readFileSync(new URL(name, import.meta.url));
-const rows = normalize(JSON.parse(read("service-usage.json").toString("utf8")));
+import { normalize } from "../core/clean";
+import { review } from "../core/brief";
+const read = (name: string) =>
+  readFileSync(new URL("../" + name, import.meta.url));
+const rows = normalize(
+  JSON.parse(read("data/service-usage.json").toString("utf8")),
+);
 const assets = new Map([
   ["/", { type: "text/html", body: read("index.html") }],
   ["/app.js", { type: "text/javascript", body: read("dist/app.js") }],

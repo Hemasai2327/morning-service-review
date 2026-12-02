@@ -3,10 +3,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "npm run build && tsx server.ts",
-    "test": "tsx --test review.test.ts",
-    "build": "tsc && esbuild src/app.tsx --bundle --minify --outfile=dist/app.js && tailwindcss -i src/style.css -o dist/app.css --minify",
-    "test:e2e": "node smoke.mjs"
+    "prestart": "node scripts/ensure-deps.mjs",
+    "start": "npm run build && tsx server/index.ts",
+    "build": "tsc --noEmit && esbuild src/main.tsx --bundle --minify --outfile=dist/app.js && tailwindcss -i src/style.css -o dist/app.css --minify",
+    "test": "tsx --test tests/*.test.ts",
+    "test:e2e": "playwright install chromium && node tests/e2e.smoke.mjs",
+    "format": "prettier --write ."
   },
   "dependencies": {
     "clsx": "^2.1.1",
@@ -26,5 +28,8 @@
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

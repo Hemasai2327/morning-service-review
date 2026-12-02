@@ -1,10 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normalize, summarize, review } from "./review.ts";
+import { normalize } from "../core/clean";
+import { summarize } from "../core/metrics";
+import { review } from "../core/brief";
 import { readFileSync } from "node:fs";
 const rows = normalize(
   JSON.parse(
-    readFileSync(new URL("./service-usage.json", import.meta.url), "utf8"),
+    readFileSync(
+      new URL("../data/service-usage.json", import.meta.url),
+      "utf8",
+    ),
   ),
 );
 test("remove duplicate and ambiguous service-days", () => {

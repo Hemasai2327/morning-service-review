@@ -1,39 +1,5 @@
-export interface Usage {
-  date: string;
-  service: string;
-  region: string;
-  requests: number;
-  errors: number;
-  p95_ms: number | null;
-  cost_usd: number;
-}
-export function normalize(rows: Usage[]) {
-  const groups = new Map<string, Map<string, Usage>>();
-  for (const raw of rows) {
-    const row = { ...raw, service: raw.service.trim().toLowerCase() };
-    const key = JSON.stringify([row.date, row.service, row.region]);
-    const variants = groups.get(key) ?? new Map();
-    variants.set(
-      JSON.stringify([row.requests, row.errors, row.p95_ms, row.cost_usd]),
-      row,
-    );
-    groups.set(key, variants);
-  }
-  return [...groups.values()]
-    .filter((group) => group.size === 1)
-    .map((group) => [...group.values()][0]);
-}
-
-export function summarize(rows: Pick<Usage, "requests" | "errors">[]) {
-  const requests = rows.reduce((sum, r) => sum + r.requests, 0);
-  const errors = rows.reduce((sum, r) => sum + r.errors, 0);
-  return {
-    requests,
-    errors,
-    rate: requests ? (errors / requests) * 100 : null,
-  };
-}
-
+import type { Usage } from "./types";
+import { summarize } from "./metrics";
 export function review(rows: Usage[], filter?: string | null) {
   const dates = [...new Set(rows.map((r) => r.date))].sort();
   const names = [...new Set(rows.map((r) => r.service))].sort();
