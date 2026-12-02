@@ -10,7 +10,15 @@ export function LoadingSkeleton() {
           <Skeleton key={index} className="h-28 bg-stone-200" />
         ))}
       </div>
-      <Skeleton className="h-64 bg-stone-200" />
+      <section aria-hidden="true">
+        <Skeleton className="mb-3 h-7 w-48 bg-stone-200" />
+        <Skeleton className="h-28 bg-stone-200" />
+      </section>
+      <section aria-hidden="true">
+        <Skeleton className="mb-3 h-7 w-48 bg-stone-200" />
+        <Skeleton className="h-8 w-2/3 bg-stone-200" />
+      </section>
+      <Skeleton className="h-80 bg-stone-200" />
     </div>
   );
 }
@@ -23,7 +31,8 @@ export function ErrorState({
 }) {
   return (
     <Alert>
-      {error} <Button onClick={retry}>Retry</Button>
+      <strong>Couldn’t load this part of the review.</strong>{" "}
+      <span>{error}</span> <Button onClick={retry}>Retry</Button>
     </Alert>
   );
 }

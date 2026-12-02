@@ -1,15 +1,72 @@
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
+import { once } from "node:events";
+import "tsx/esm";
+const { createApp } = await import("../server/index.ts");
+const server = createApp();
+async function listen(port) {
+  server.listen(port, "127.0.0.1");
+  await once(server, "listening");
+  return server.address().port;
+}
+async function stop() {
+  const closed = once(server, "close");
+  server.close();
+  server.closeAllConnections();
+  await closed;
+}
 const browser = await chromium.launch();
 try {
-  const page = await browser.newPage();
-  await page.goto("http://127.0.0.1:4173");
+  const port = await listen(0);
+  const origin = "http://127.0.0.1:" + port;
+  const page = await browser.newPage({
+    viewport: { width: 1440, height: 900 },
+  });
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  let release;
+  const gate = new Promise((resolve) => {
+    release = resolve;
+  });
+  await page.route(
+    "**/api/brief?*",
+    async (route) => {
+      await gate;
+      await route.continue();
+    },
+    { times: 1 },
+  );
+  await page.goto(origin);
+  await page.getByRole("status", { name: "Loading review" }).waitFor();
+  release();
   await page.locator(".incident").waitFor();
   assert.match(await page.locator(".incident").innerText(), /search/);
-  await page.getByRole("button", { name: "Inspect", exact: true }).click();
+  await page.keyboard.press("Tab");
+  for (
+    let step = 0;
+    step < 30 &&
+    !(await page
+      .getByRole("button", { name: "Inspect", exact: true })
+      .evaluate((button) => button === document.activeElement));
+    step++
+  )
+    await page.keyboard.press("Tab");
+  assert.equal(await page.locator(":focus").innerText(), "Inspect");
+  await page.keyboard.press("Enter");
   await page.locator(".chart").first().waitFor();
   assert.equal(await page.locator(".chart").count(), 4);
   assert.match(page.url(), /service=search/);
+  const copied = await page.context().newPage();
+  await copied.goto(page.url());
+  await copied.locator(".chart").first().waitFor();
+  assert.equal(await copied.locator(".chart").count(), 4);
+  await copied.close();
+  await page.goBack();
+  await page.waitForFunction(
+    () => document.querySelectorAll("tbody tr").length === 8,
+  );
+  await page.goForward();
+  await page.locator(".chart").first().waitFor();
   await page.getByRole("button", { name: "7d", exact: true }).click();
   await page.waitForURL(/from=2026-10-24/);
   await page.getByText("Oct 24 – Oct 30", { exact: true }).waitFor();
@@ -27,9 +84,30 @@ try {
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   );
+  await page.getByLabel("Find service").fill("absent-service");
+  await page
+    .getByText("No services match.", { exact: false })
+    .first()
+    .waitFor();
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await page.locator(".incident").waitFor();
+  await stop();
+  await page.getByRole("button", { name: "7d", exact: true }).click();
+  await page
+    .getByRole("alert")
+    .getByRole("button", { name: "Retry" })
+    .waitFor();
+  await listen(port);
+  await page.getByRole("alert").getByRole("button", { name: "Retry" }).click();
+  await page.locator(".stats strong").first().waitFor();
+  assert.deepEqual(errors, []);
+  console.log(
+    "Loading, empty state, keyboard drill-down, shared URL, history and server restart/retry passed.",
+  );
   console.log(
     "Alert, drill-down, four charts, date preset, reset, repair coverage and mobile width passed.",
   );
 } finally {
+  if (server.listening) await stop();
   await browser.close();
 }
