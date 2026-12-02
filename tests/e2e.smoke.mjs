@@ -52,11 +52,23 @@ try {
   )
     await page.keyboard.press("Tab");
   assert.equal(await page.locator(":focus").innerText(), "Inspect");
+  assert.ok(
+    await page
+      .locator(":focus")
+      .evaluate(
+        (button) => parseFloat(getComputedStyle(button).outlineWidth) > 0,
+      ),
+  );
   await page.keyboard.press("Enter");
   await page.locator(".chart").first().waitFor();
   assert.equal(await page.locator(".chart").count(), 4);
   assert.match(page.url(), /service=search/);
-  const copied = await page.context().newPage();
+  const chart = page.locator(".chart").first();
+  await chart.locator(".recharts-cartesian-grid").hover();
+  const tooltip = chart.locator(".recharts-tooltip-wrapper");
+  await tooltip.waitFor({ state: "visible" });
+  assert.match(await tooltip.innerText(), /Error rate/);
+  const copied = await browser.newPage();
   await copied.goto(page.url());
   await copied.locator(".chart").first().waitFor();
   assert.equal(await copied.locator(".chart").count(), 4);
