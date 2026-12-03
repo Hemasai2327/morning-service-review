@@ -60,7 +60,11 @@ export default function App() {
       ) : (
         <>
           <HeadlineStats headline={data.headline} />
-          <AttentionList brief={data} inspect={inspect} />
+          <AttentionList
+            selected={Boolean(selected)}
+            brief={data}
+            inspect={inspect}
+          />
           <AllClearList services={data.services} inspect={inspect} />
           <ServiceTable services={data.services} inspect={inspect} />
           {selected && (

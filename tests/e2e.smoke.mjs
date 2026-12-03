@@ -41,6 +41,21 @@ try {
   release();
   await page.locator(".incident").waitFor();
   assert.match(await page.locator(".incident").innerText(), /search/);
+  const summary = page.locator(".incident");
+  const preview = page.locator(".incident-chart .plot");
+  await preview.getByRole("application").waitFor();
+  assert.ok((await preview.boundingBox()).x > (await summary.boundingBox()).x);
+  await page.setViewportSize({ width: 375, height: 812 });
+  assert.ok(
+    (await preview.boundingBox()).y >=
+      (await summary.boundingBox()).y + (await summary.boundingBox()).height,
+  );
+  assert.ok(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  );
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.keyboard.press("Tab");
   for (
     let step = 0;

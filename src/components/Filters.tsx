@@ -48,7 +48,8 @@ function DateRange({
       update(next);
   }
   return (
-    <>
+    <fieldset className="date-tools">
+      <legend className="sr-only">Review dates</legend>
       <label>
         From
         <Input
@@ -87,7 +88,7 @@ function DateRange({
           </Button>
         ))}
       </div>
-    </>
+    </fieldset>
   );
 }
 export function FilterBar({

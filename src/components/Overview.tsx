@@ -1,3 +1,4 @@
+import { IncidentChart } from "./Detail";
 import { useState } from "react";
 import type { Brief } from "../hooks/useBrief";
 import {
@@ -50,28 +51,34 @@ export function HeadlineStats({ headline }: { headline: Brief["headline"] }) {
     <div className="stats">
       {[
         [
-          "Needs attention",
+          "Services needing attention",
           headline.needsAttention + " of " + headline.totalServices,
         ],
         [
-          "Extra failed requests, 7d",
+          "Estimated extra failures · last 7 days",
           "~" + formatCount(headline.excessFailures7d, true),
         ],
-        ["Worst latency", formatRatio(worst?.ratio ?? null), worst?.service],
-      ].map(([label, value, note]) => (
+        [
+          worst
+            ? worst.service + " p95 latency vs. baseline"
+            : "Worst latency vs. baseline",
+          formatRatio(worst?.ratio ?? null),
+        ],
+      ].map(([label, value]) => (
         <Card key={label}>
-          <small>{label}</small>
           <strong>{value}</strong>
-          {note && <small>{note}</small>}
+          <small>{label}</small>
         </Card>
       ))}
     </div>
   );
 }
 export function AttentionList({
+  selected,
   brief,
   inspect,
 }: {
+  selected: boolean;
   brief: Brief;
   inspect: (name: string) => void;
 }) {
@@ -82,21 +89,19 @@ export function AttentionList({
     <section>
       <h2>Needs attention</h2>
       {brief.alerts.map((alert) => (
-        <Card key={alert.service} className="incident">
-          <div>
-            <Badge>{alert.status}</Badge> <b>{alert.service}</b>
-          </div>
-          <p>{alert.sentence}</p>
-          <div className="inline">
-            <small>Onset {formatDate(alert.onset!)}</small>
-            <Spark
-              values={
-                brief.services.find((row) => row.name === alert.service)!.spark
-              }
-            />
-            <Button onClick={() => inspect(alert.service)}>Inspect</Button>
-          </div>
-        </Card>
+        <div key={alert.service} className={selected ? "" : "incident-pair"}>
+          <Card className="incident">
+            <div>
+              <Badge>{alert.status}</Badge> <b>{alert.service}</b>
+            </div>
+            <p>{alert.sentence}</p>
+            <div className="inline">
+              <small>Onset {formatDate(alert.onset!)}</small>
+              <Button onClick={() => inspect(alert.service)}>Inspect</Button>
+            </div>
+          </Card>
+          {!selected && <IncidentChart service={alert.service} brief={brief} />}
+        </div>
       ))}
       {!brief.alerts.length && (
         <Card>

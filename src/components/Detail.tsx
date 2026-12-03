@@ -92,12 +92,42 @@ function MetricChart({ metric, series }: { metric: Metric; series: Series }) {
               x={series.onset}
               stroke="#a34331"
               strokeDasharray="4 3"
-              label={{ value: "Onset", position: "insideTopLeft" }}
+              label={{
+                value: formatDate(series.onset) + " onset",
+                position: "insideTopLeft",
+              }}
             />
           )}
         </LineChart>
       </ChartContainer>
     </Card>
+  );
+}
+export function IncidentChart({
+  service,
+  brief,
+}: {
+  service: string;
+  brief: Brief;
+}) {
+  const query = new URLSearchParams({
+    from: brief.range.from,
+    to: brief.range.to,
+    repairs: brief.dataQuality.repairsOn ? "on" : "off",
+  });
+  const result = useResource<Series>(
+    "/api/services/" + encodeURIComponent(service) + "/series?" + query,
+  );
+  return (
+    <div className="incident-chart">
+      {result.error ? (
+        <ErrorState error={result.error} retry={result.retry} />
+      ) : result.data ? (
+        <MetricChart metric="errorRate" series={result.data} />
+      ) : (
+        <div role="status">Loading daily error rate…</div>
+      )}
+    </div>
   );
 }
 export function ServiceDetail({
