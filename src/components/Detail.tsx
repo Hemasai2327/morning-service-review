@@ -51,7 +51,7 @@ function MetricChart({ metric, series }: { metric: Metric; series: Series }) {
     <Card className="chart">
       <h3>{label}</h3>
       <ChartContainer
-        config={{ [metric]: { label, color: "#24695e" } }}
+        config={{ [metric]: { label, color: "var(--color-chart-5)" } }}
         className="plot"
       >
         <LineChart
@@ -66,7 +66,7 @@ function MetricChart({ metric, series }: { metric: Metric; series: Series }) {
               y1={0}
               y2={threshold}
               ifOverflow="extendDomain"
-              fill="#c6ded8"
+              fill="var(--color-chart-1)"
               fillOpacity={0.5}
             />
           )}
@@ -81,7 +81,7 @@ function MetricChart({ metric, series }: { metric: Metric; series: Series }) {
           <Line
             type="linear"
             dataKey={metric}
-            stroke="#24695e"
+            stroke="var(--color-chart-5)"
             strokeWidth={2}
             dot={false}
             connectNulls={false}
@@ -90,7 +90,7 @@ function MetricChart({ metric, series }: { metric: Metric; series: Series }) {
           {series.onset && (
             <ReferenceLine
               x={series.onset}
-              stroke="#a34331"
+              stroke="var(--color-destructive)"
               strokeDasharray="4 3"
               label={{
                 value: formatDate(series.onset) + " onset",

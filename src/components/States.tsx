@@ -7,18 +7,18 @@ export function LoadingSkeleton() {
     <div role="status" aria-label="Loading review">
       <div className="stats">
         {[0, 1, 2].map((index) => (
-          <Skeleton key={index} className="h-28 bg-stone-200" />
+          <Skeleton key={index} className="h-28 bg-muted" />
         ))}
       </div>
       <section aria-hidden="true">
-        <Skeleton className="mb-3 h-7 w-48 bg-stone-200" />
-        <Skeleton className="h-28 bg-stone-200" />
+        <Skeleton className="mb-3 h-7 w-48 bg-muted" />
+        <Skeleton className="h-28 bg-muted" />
       </section>
       <section aria-hidden="true">
-        <Skeleton className="mb-3 h-7 w-48 bg-stone-200" />
-        <Skeleton className="h-8 w-2/3 bg-stone-200" />
+        <Skeleton className="mb-3 h-7 w-48 bg-muted" />
+        <Skeleton className="h-8 w-2/3 bg-muted" />
       </section>
-      <Skeleton className="h-80 bg-stone-200" />
+      <Skeleton className="h-80 bg-muted" />
     </div>
   );
 }
