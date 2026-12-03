@@ -173,7 +173,7 @@ export function ServiceTable({
       })
     : services;
   return (
-    <section>
+    <section id="services">
       <h2>Service comparison</h2>
       <Table>
         <TableHeader>

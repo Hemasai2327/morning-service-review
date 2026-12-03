@@ -1,3 +1,10 @@
+import {
+  Activity,
+  LayoutDashboard,
+  ListFilter,
+  Database,
+  CalendarDays,
+} from "lucide-react";
 import { useUrlState } from "./hooks/useUrlState";
 import { useBrief, useResource } from "./hooks/useBrief";
 import { FilterBar, type Bounds } from "./components/Filters";
@@ -22,7 +29,12 @@ function AppHeader({ bounds, range }: { bounds?: Bounds; range?: Bounds }) {
             {formatDate(range.from)} – {formatDate(range.to)}
           </span>
         )}
-        {bounds && <span>Data through {formatDate(bounds.to)}</span>}
+        {bounds && (
+          <span className="freshness">
+            <CalendarDays size={14} />
+            Data through {formatDate(bounds.to)}
+          </span>
+        )}
       </div>
     </header>
   );
@@ -37,47 +49,77 @@ export default function App() {
   const selected = params.get("service");
   const enabled = params.get("repairs") !== "off";
   return (
-    <main>
-      <AppHeader bounds={health.data} range={data?.range} />
-      {health.data && catalog.data && (
-        <FilterBar
-          bounds={health.data}
-          names={catalog.data.map((row) => row.name)}
-          params={params}
-          update={update}
-        />
-      )}
-      {health.error ? (
-        <ErrorState error={health.error} retry={health.retry} />
-      ) : catalog.error ? (
-        <ErrorState error={catalog.error} retry={catalog.retry} />
-      ) : brief.error ? (
-        <ErrorState error={brief.error} retry={brief.retry} />
-      ) : !data ? (
-        <LoadingSkeleton />
-      ) : !data.services.length ? (
-        <EmptyState reset={() => update(null)} />
-      ) : (
-        <>
-          <HeadlineStats headline={data.headline} />
-          <AttentionList
-            selected={Boolean(selected)}
-            brief={data}
-            inspect={inspect}
+    <div className="workspace">
+      <nav aria-label="Review navigation" className="rail">
+        <div className="rail-brand">
+          <Activity size={22} />
+          <span>Service operations</span>
+        </div>
+        <a href="#overview" title="Overview">
+          <LayoutDashboard />
+          <span>Overview</span>
+        </a>
+        {Boolean(data?.services.length) && (
+          <a href="#services" title="Service comparison">
+            <ListFilter />
+            <span>Service comparison</span>
+          </a>
+        )}
+        <a
+          href="#quality"
+          title="Data quality"
+          onClick={() => {
+            const panel =
+              document.querySelector<HTMLDetailsElement>("#quality");
+            if (panel) panel.open = true;
+          }}
+        >
+          <Database />
+          <span>Data quality</span>
+        </a>
+      </nav>
+      <main id="overview">
+        <AppHeader bounds={health.data} range={data?.range} />
+        {health.data && catalog.data && (
+          <FilterBar
+            bounds={health.data}
+            names={catalog.data.map((row) => row.name)}
+            params={params}
+            update={update}
           />
-          <AllClearList services={data.services} inspect={inspect} />
-          <ServiceTable services={data.services} inspect={inspect} />
-          {selected && (
-            <ServiceDetail service={selected} params={params} brief={data} />
-          )}
-        </>
-      )}
-      <Separator />
-      <DataQualityPanel
-        enabled={enabled}
-        count={data?.dataQuality.fixCount}
-        change={() => update({ repairs: enabled ? "off" : "on" })}
-      />
-    </main>
+        )}
+        {health.error ? (
+          <ErrorState error={health.error} retry={health.retry} />
+        ) : catalog.error ? (
+          <ErrorState error={catalog.error} retry={catalog.retry} />
+        ) : brief.error ? (
+          <ErrorState error={brief.error} retry={brief.retry} />
+        ) : !data ? (
+          <LoadingSkeleton />
+        ) : !data.services.length ? (
+          <EmptyState reset={() => update(null)} />
+        ) : (
+          <>
+            <HeadlineStats headline={data.headline} />
+            <AttentionList
+              selected={Boolean(selected)}
+              brief={data}
+              inspect={inspect}
+            />
+            <AllClearList services={data.services} inspect={inspect} />
+            <ServiceTable services={data.services} inspect={inspect} />
+            {selected && (
+              <ServiceDetail service={selected} params={params} brief={data} />
+            )}
+          </>
+        )}
+        <Separator />
+        <DataQualityPanel
+          enabled={enabled}
+          count={data?.dataQuality.fixCount}
+          change={() => update({ repairs: enabled ? "off" : "on" })}
+        />
+      </main>
+    </div>
   );
 }

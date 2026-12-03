@@ -18,7 +18,7 @@ export function DataQualityPanel({
     fixes: Fix[];
   }>("/api/data-quality?repairs=" + (enabled ? "on" : "off"));
   return (
-    <details>
+    <details id="quality">
       <summary>
         Data quality {count !== undefined && "· " + count + " fixes"}
       </summary>
