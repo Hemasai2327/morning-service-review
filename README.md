@@ -1,5 +1,7 @@
 # Morning Service Review
 
+[Open the live dashboard](https://morning-service-review.onrender.com/). The free Render instance can take 50 seconds or more to wake after inactivity.
+
 ## Run it
 
 From the repository root with Node 22+ and npm installed, run:
