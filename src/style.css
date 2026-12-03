@@ -264,3 +264,8 @@ details li p {
     gap: 8px;
   }
 }
+/* Contain the previous SVG width while the responsive chart remeasures. */
+.incident-chart .plot {
+  max-width: 100%;
+  overflow: clip;
+}
