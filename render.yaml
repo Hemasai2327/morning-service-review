@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: morning-service-review
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: ./node_modules/.bin/tsx server/index.ts
+    healthCheckPath: /api/health
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: NODE_VERSION
+        value: 22.23.5

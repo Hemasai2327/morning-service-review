@@ -34,9 +34,12 @@ if (
   pathToFileURL(process.argv[1]).href === import.meta.url
 ) {
   const server = createApp();
-  server.listen(Number(process.env.PORT ?? 4173), "127.0.0.1", () => {
+  const host = process.env.HOST ?? "127.0.0.1";
+  server.listen(Number(process.env.PORT ?? 4173), host, () => {
     const address = server.address();
     if (address && typeof address !== "string")
-      console.log("Morning Service Review at http://127.0.0.1:" + address.port);
+      console.log(
+        "Morning Service Review at http://" + host + ":" + address.port,
+      );
   });
 }
